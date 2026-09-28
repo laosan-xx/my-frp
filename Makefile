@@ -3,16 +3,17 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=frp
 
 # 兜底版本：仅当所有 API 都访问不到、且本地也没有缓存时启用，保证 PKG_VERSION 永不为空
-FRP_FALLBACK_VERSION:=0.80.9
+# 需与本仓库最新 release（laosan-xx/my-frp/releases/latest）保持同步
+FRP_FALLBACK_VERSION:=0.80.16
 
 # 查询结果缓存到 $(TOPDIR)/tmp，1 小时内不再联网
 FRP_LATEST_CACHE:=$(TOPDIR)/tmp/.frp-latest-$(PKG_NAME)
 
 # 依次尝试的 API，取第一个可用的（GitHub 官方 + GH 镜像；CI 里官方 API 通常直连可用）
 FRP_LATEST_APIS:= \
-	https://api.github.com/repos/laosan-xx/frp/releases/latest \
-	https://gh.2026178.xyz/api/repos/laosan-xx/frp/releases/latest \
-	https://ghfast.top/https://api.github.com/repos/laosan-xx/frp/releases/latest
+	https://api.github.com/repos/laosan-xx/my-frp/releases/latest \
+	https://gh.2026178.xyz/api/repos/laosan-xx/my-frp/releases/latest \
+	https://ghfast.top/https://api.github.com/repos/laosan-xx/my-frp/releases/latest
 
 # 取版本号：有效缓存 -> 逐个 API -> 过期缓存 -> 兜底版本（任何情况下都保证有输出）
 FRP_LATEST=\
@@ -46,8 +47,8 @@ ifeq ($(PKG_VERSION),)
   PKG_VERSION:=$(FRP_FALLBACK_VERSION)
 endif
 
-# 预编译二进制来自公开 release（源码在私有库 laosan-xx/frp-diy，不参与 OpenWrt 编译）
-PKG_SOURCE_URL:=https://github.com/laosan-xx/frp/releases/download/v$(PKG_VERSION)/
+# 预编译二进制由私有源码库 laosan-xx/frp-diy 的 CI 发布到本仓库 release（不参与 OpenWrt 编译）
+PKG_SOURCE_URL:=https://github.com/laosan-xx/my-frp/releases/download/v$(PKG_VERSION)/
 
 # release 每次更新哈希都会变，无法写死。注意：留空并不等于跳过校验——download.mk 会把缺省
 # 值 "x" 传给 download.pl，而 download.pl 只认 32/64 位十六进制或字面量 skip，收到 "x" 会直接
@@ -139,7 +140,7 @@ define Package/frp/template
     CATEGORY:=Network
     SUBMENU:=Web Servers/Proxies
     TITLE:=$(1) - fast reverse proxy $(2)
-    URL:=https://github.com/laosan-xx/frp
+    URL:=https://github.com/laosan-xx/my-frp
     DEPENDS:=
   endef
 
